@@ -113,6 +113,13 @@ change a profile's `commandline`, and that command then runs as administrator th
 Terminal starts and you accept the UAC prompt. If that trade-off is not for you, remove the
 one line and open the "PowerShell (Admin)" profile when you need administrator rights.
 
+The one profile that does not elevate is "PowerShell (no admin)", for winget: since 1.30 it
+refuses to install, upgrade or remove portable packages in the user profile from an elevated
+session (`0x8A15007D`). Terminal cannot lower its rights, so picked from an elevated window,
+or started by an elevated process, that profile runs elevated too. Open it from something that
+is not elevated: Terminal's jump list on the taskbar, or `wt -p "PowerShell (no admin)"` in
+Win+R.
+
 The theme is applied by opening the `.theme` file. From an elevated or windowless session
 Windows ignores that, so `install.ps1` then falls back to `windows/Set-Theme.ps1`, which
 asks the theme engine (`IThemeManager` in `themeui.dll`, what Settings uses) directly. That
