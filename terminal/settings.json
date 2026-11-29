@@ -90,6 +90,14 @@
                 "tabTitle": "Admin"
             },
             {
+                "commandline": "pwsh.exe -NoLogo",
+                "elevate": false,
+                "guid": "{2abc53b4-5178-4936-a26c-0bf8efdf21ed}",
+                "hidden": false,
+                "name": "PowerShell (no admin)",
+                "tabTitle": "No admin"
+            },
+            {
                 "guid": "{b453ae62-4e3d-5e58-b989-0a998ec441b8}",
                 "hidden": false,
                 "name": "Azure Cloud Shell",
