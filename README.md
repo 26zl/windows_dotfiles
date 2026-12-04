@@ -39,7 +39,7 @@ start it there with `powershell -ExecutionPolicy Bypass -File .\install.ps1`.
 | Appearance | Transparency on, accent on title bars (`-AccentOnTaskbar` for Start and taskbar) | The `HKCU` values Settings writes |
 | LockScreen | Dimmed wallpaper as the lock screen picture | The API Settings uses |
 | Links | Windows Terminal `settings.json`, fastfetch `config.jsonc` | Symlinks from the `$links` table in `install.ps1` |
-| Tools | Windows Terminal, PowerToys, fastfetch | `winget/packages.json`, only with `-InstallTools` |
+| Tools | Windows Terminal, fastfetch | `winget/packages.json`, only with `-InstallTools` |
 
 Files that get replaced go to `%LOCALAPPDATA%\windows_dotfiles\backup\<timestamp>` first,
 with `.reg` exports of the registry keys that change (taken before the theme is applied), a

@@ -27,7 +27,7 @@ for example:
 - A linked config (`terminal\settings.json`, `fastfetch\config.jsonc`) that
   runs commands beyond the elevated profiles the README documents.
 
-Problems in Windows Terminal, PowerToys, fastfetch, winget or Windows itself
+Problems in Windows Terminal, fastfetch, winget or Windows itself
 belong with those projects.
 
 ## Supported versions
