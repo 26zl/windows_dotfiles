@@ -152,6 +152,18 @@
                 "source": "Windows.Terminal.VisualStudio"
             },
             {
+                "guid": "{bdd420ae-65b1-58f2-8a3c-f8af005470ba}",
+                "hidden": false,
+                "name": "Developer Command Prompt for VS 2022",
+                "source": "Windows.Terminal.VisualStudio"
+            },
+            {
+                "guid": "{b814f805-195d-509c-a24e-e078c68839e0}",
+                "hidden": false,
+                "name": "Developer PowerShell for VS 2022",
+                "source": "Windows.Terminal.VisualStudio"
+            },
+            {
                 "guid": "{569e4f2f-de87-5b06-94a1-6dac8b70920e}",
                 "hidden": false,
                 "name": "podman-machine-default",
