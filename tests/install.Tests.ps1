@@ -127,6 +127,54 @@ Describe 'install.ps1 helpers' {
         }
     }
 
+    Context 'Get-LinkState with a dangling link' {
+        It 'reports a symlink whose target is gone as stale, not missing' {
+            if (-not $script:canLink) {
+                Set-ItResult -Skipped -Because 'this shell cannot create symlinks'
+                return
+            }
+            $source = Join-Path $script:work 'source.json'
+            $gone = Join-Path $script:work 'gone.json'
+            $destination = Join-Path $script:work 'destination.json'
+            Set-Content -LiteralPath $source -Value '{}'
+            Set-Content -LiteralPath $gone -Value '{}'
+            New-Item -ItemType SymbolicLink -Path $destination -Target $gone | Out-Null
+            Remove-Item -LiteralPath $gone
+            (Get-LinkState -Source $source -Destination $destination).State | Should -Be 'stale-link'
+        }
+
+        It 'replaces a dangling symlink instead of failing on the taken path' {
+            if (-not $script:canLink) {
+                Set-ItResult -Skipped -Because 'this shell cannot create symlinks'
+                return
+            }
+            $script:useCopy = $false
+            $source = Join-Path $script:work 'source.json'
+            $gone = Join-Path $script:work 'gone.json'
+            $destination = Join-Path $script:work 'destination.json'
+            Set-Content -LiteralPath $source -Value '{}'
+            Set-Content -LiteralPath $gone -Value '{}'
+            New-Item -ItemType SymbolicLink -Path $destination -Target $gone | Out-Null
+            Remove-Item -LiteralPath $gone
+            Install-Link -Source $source -Destination $destination
+            (Get-LinkState -Source $source -Destination $destination).State | Should -Be 'linked'
+        }
+    }
+
+    Context 'Test-SameUser' {
+        It 'accepts the same account in any letter case' {
+            Test-SameUser -Current 'PC\Alice' -SignedIn 'pc\alice' | Should -BeTrue
+        }
+
+        It 'flags another account, as after elevating with an administrator login' {
+            Test-SameUser -Current 'PC\Admin' -SignedIn 'PC\Alice' | Should -BeFalse
+        }
+
+        It 'does not guess when nobody is signed in at the console' {
+            Test-SameUser -Current 'PC\Admin' -SignedIn $null | Should -BeTrue
+        }
+    }
+
     Context 'Install-Link' {
         BeforeEach {
             $script:source = Join-Path $script:work 'source.json'
