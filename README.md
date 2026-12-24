@@ -27,6 +27,8 @@ Needs PowerShell 7 with Developer Mode, or an elevated shell, for the symlinks, 
 that before its first change. Add `-Copy` to copy files instead. `-Skip` leaves steps out,
 `-InstallTools` also runs `winget import` for the tool set. A run with nothing to change
 writes nothing.
+Run it from your own shell: elevating with another administrator's login would apply
+everything to that account's profile, and the script warns when it sees that.
 Windows PowerShell 5.1 runs no scripts under its default `Restricted` execution policy;
 start it there with `powershell -ExecutionPolicy Bypass -File .\install.ps1`.
 

@@ -186,6 +186,23 @@ function Initialize-BackupDirectory {
     }
 }
 
+# The account that is signed in at the console, or $null when there is none (a remote-only session).
+function Get-SignedInUserName {
+    [OutputType([string])]
+    param()
+    try { return [string](Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction Stop).UserName }
+    catch { return $null }
+}
+
+# False when the shell runs as another account than the one signed in, which is what elevating
+# with an administrator's credentials gives: HKCU and %LOCALAPPDATA% then belong to that account.
+function Test-SameUser {
+    [OutputType([bool])]
+    param([string]$Current, [string]$SignedIn)
+    if (-not $SignedIn -or -not $Current) { return $true }
+    return $Current -ieq $SignedIn
+}
+
 # Whether this shell may create symlinks: PowerShell 7 with Developer Mode, or elevated.
 function Test-SymlinkSupport {
     [OutputType([bool])]
@@ -360,9 +377,11 @@ function Get-LinkState {
         [Parameter(Mandatory)][string]$Destination
     )
     $src = (Resolve-Path -LiteralPath $Source).ProviderPath
-    if (-not (Test-Path -LiteralPath $Destination)) { return @{ State = 'missing'; Detail = ''; Target = $null } }
+    # Not Test-Path: Windows PowerShell 5.1 answers $false for a symlink whose target is gone, and
+    # New-Item would then fail on the path that is still taken.
+    $existing = Get-Item -LiteralPath $Destination -Force -ErrorAction SilentlyContinue
+    if (-not $existing) { return @{ State = 'missing'; Detail = ''; Target = $null } }
 
-    $existing = Get-Item -LiteralPath $Destination -Force
     if ($existing.LinkType -eq 'SymbolicLink') {
         $target = [string](@($existing.Target)[0])
         $resolved = if ($target) { Resolve-Path -LiteralPath $target -ErrorAction SilentlyContinue } else { $null }
@@ -644,6 +663,10 @@ Write-Host 'windows_dotfiles' -ForegroundColor White
 Write-Note "repo:  $repo"
 Write-Note "state: $stateDir"
 if (Test-Path -LiteralPath $localConfig) { Write-Note "local: $localConfig" }
+$runningAs = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+if (-not (Test-SameUser -Current $runningAs -SignedIn (Get-SignedInUserName))) {
+    Write-Warn "running as $runningAs, not the signed-in user: the registry settings, wallpapers and links land in that account's profile, not yours. Start the script from your own shell."
+}
 if ($Status) { Write-Host ''; Show-Status; return }
 if ($WhatIfPreference) { Write-Warn 'dry run: nothing will be changed' }
 Write-Host ''
